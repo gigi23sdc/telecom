@@ -1,0 +1,92 @@
+# Challenge 2 - Data Science LATAM (Alura)
+
+# ==============================
+# 1. Importar librerías
+# ==============================
+import pandas as pd
+import matplotlib.pyplot as plt
+import json
+
+# ==============================
+# 2. Extracción de datos
+# ==============================
+# Cargar el JSON directamente desde el repositorio de GitHub
+url = "https://raw.githubusercontent.com/alura-cursos/challenge2-data-science-LATAM/main/TelecomX_Data.json"
+df = pd.read_json(url)
+
+# Vista inicial
+print("Vista previa de los datos:")
+print(df.head())
+
+# ==============================
+# 3. Exploración inicial
+# ==============================
+print("\nInformación general:")
+print(df.info())
+
+print("\nValores nulos por columna:")
+print(df.isnull().sum())
+
+print("\nDescripción estadística:")
+print(df.describe(include='all'))
+
+# ==============================
+# 4. Transformación de datos
+# ==============================
+# Conversión de fechas
+df['fecha'] = pd.to_datetime(df['fecha'], errors='coerce')
+
+# Eliminar duplicados
+df = df.drop_duplicates()
+
+# Eliminar filas sin cliente_id
+df = df.dropna(subset=['cliente_id'])
+
+# Normalizar nombres de columnas
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+
+print("\nDespués de limpieza:")
+print(df.info())
+
+# ==============================
+# 5. Análisis de datos
+# ==============================
+# Gasto promedio por cliente
+gasto_cliente = df.groupby('cliente_id')['gasto'].mean().sort_values(ascending=False)
+
+# Series temporales: gasto total por mes
+gasto_mensual = df.groupby(df['fecha'].dt.to_period('M'))['gasto'].sum()
+
+# ==============================
+# 6. Visualizaciones con Matplotlib
+# ==============================
+# Top 10 clientes
+plt.figure(figsize=(10,6))
+gasto_cliente.head(10).plot(kind='bar', color='skyblue')
+plt.title("Top 10 clientes con mayor gasto promedio")
+plt.xlabel("Cliente")
+plt.ylabel("Gasto promedio")
+plt.show()
+
+# Evolución del gasto mensual
+plt.figure(figsize=(10,6))
+gasto_mensual.plot(marker='o')
+plt.title("Evolución del gasto total mensual")
+plt.xlabel("Mes")
+plt.ylabel("Gasto total")
+plt.grid(True)
+plt.show()
+
+# Distribución de gastos
+plt.figure(figsize=(8,5))
+df['gasto'].hist(bins=30, color='orange')
+plt.title("Distribución de gastos por transacción")
+plt.xlabel("Gasto")
+plt.ylabel("Frecuencia")
+plt.show()
+
+# ==============================
+# 7. Guardar DataFrame limpio (opcional)
+# ==============================
+df.to_csv("TelecomX_clean.csv", index=False)
+print("Archivo limpio guardado como TelecomX_clean.csv")
